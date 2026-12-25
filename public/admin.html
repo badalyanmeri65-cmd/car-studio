@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Car Studio admin</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/admin">Car Studio</a>
+  <nav><a href="/" data-t="toSite"></a></nav>
+  <div class="langs" id="langs" role="group" data-t-label="language"></div>
+</header>
+<main class="admin">
+  <h1 data-t="admin"></h1>
+  <p class="lead" data-t="localOnly"></p>
+  <div class="bar">
+    <div class="choices" id="tabs" role="group" data-t-label="admin"></div>
+    <button type="button" class="button" id="add" hidden></button>
+  </div>
+  <p class="error" id="error" role="alert" hidden></p>
+  <div id="list"></div>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <h2 id="dialog-title"></h2>
+  <form id="editor" novalidate></form>
+</dialog>
+</body>
+</html>
