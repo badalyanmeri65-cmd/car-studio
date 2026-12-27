@@ -1,0 +1,2 @@
+# Vendored models and engine must stay byte for byte: their SHA-256 is in the README.
+public/vendor/body/** -text
