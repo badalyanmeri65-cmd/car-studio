@@ -17,9 +17,12 @@ const views = {
   requests: (r) => `<article class="item"><div>
       <h3>${esc(r.name)}<span class="state ${r.status}">${esc(t('s_' + r.status))}</span></h3>
       <p>${esc(r.phone)}</p>
-      <p>${esc(serviceName(r.serviceId))}, ${esc(formatDate(r.date))}</p>
+      ${r.car ? `<p>${esc(r.car)}</p>` : ''}
+      <p>${esc(serviceName(r.serviceId))}${r.date ? `, ${esc(formatDate(r.date))}` : ''}</p>
       ${r.look ? `<p class="with-dot"><span class="dot" style="--c:${esc(r.look.color)}"></span>${esc(lookText(r.look))}</p>` : ''}
       ${r.message ? `<p>${esc(r.message)}</p>` : ''}
+      ${r.photos?.length || r.result ? `<div class="thumbs">${[...(r.result ? [[r.result, 'result']] : []), ...(r.photos ?? []).map((p) => [p, 'carPhoto'])]
+    .map(([p, name]) => `<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="" loading="lazy"><small>${esc(t(name))}</small></a>`).join('')}</div>` : ''}
       <p><small>${esc(t('received'))}: ${esc(formatDate(r.createdAt, true))}</small></p>
     </div><div class="actions">
       ${r.status !== 'confirmed' ? button('confirmed', r.id, 'confirm', false) : ''}

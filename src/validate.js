@@ -1,7 +1,8 @@
 export const LANGS = ['hy', 'ru', 'en'];
 export const MODELS = ['sedan', 'suv', 'coupe'];
-export const FINISHES = ['gloss', 'satin', 'matte'];
+export const FINISHES = ['gloss', 'matte', 'satin', 'metallic', 'pearl', 'special'];
 export const STATUSES = ['new', 'confirmed', 'declined'];
+export const MAX_PHOTOS = 4; // the same number is in public/js/form.js
 
 export class ValidationError extends Error {
   constructor(fields) {
@@ -44,16 +45,37 @@ export function parseRequest(body, visibleServiceIds) {
   if (!name || name.length > 80) errors.push('name');
   if (!/^\+?[\d\s()-]{6,24}$/.test(phone) || phone.replace(/\D/g, '').length < 6) errors.push('phone');
   if (!visibleServiceIds.includes(body?.serviceId)) errors.push('serviceId');
-  if (!isRealDate(date) || date < localDate()) errors.push('date');
+  if (date && (!isRealDate(date) || date < localDate())) errors.push('date');
   if (message.length > 1000) errors.push('message');
+  const car = text(body?.car, 80);
+  if (car.length > 80) errors.push('car');
 
   let look = null;
   if (body?.look) {
     const l = body.look;
     if (![...MODELS, 'photo'].includes(l.model) || !isColor(l.color) || !FINISHES.includes(l.finish)) errors.push('look');
-    else look = { model: l.model, color: l.color.toLowerCase(), finish: l.finish, tint: l.tint === true };
+    else {
+      look = { model: l.model, color: l.color.toLowerCase(), finish: l.finish, tint: l.tint === true };
+      const film = text(l.film, 60).slice(0, 60);
+      if (film) look.film = film;
+    }
   }
-  return finish(errors, { name, phone, serviceId: body?.serviceId, date, message, look });
+
+  // Photos of the Customer's own car, already decoded; the caller saves them.
+  let photos = [];
+  if (body?.photos !== undefined) {
+    if (!Array.isArray(body.photos) || body.photos.length > MAX_PHOTOS) errors.push('photos');
+    else {
+      try { photos = body.photos.map((p) => parsePhoto(p)); }
+      catch { errors.push('photos'); }
+    }
+  }
+  // The picture of the chosen color from the Virtual Car Wrap Studio.
+  let result = null;
+  if (body?.result) {
+    try { result = parsePhoto(body.result); } catch { errors.push('photos'); }
+  }
+  return finish([...new Set(errors)], { name, phone, car, serviceId: body?.serviceId, date, message, look, photos, result });
 }
 
 export function parseService(body) {
