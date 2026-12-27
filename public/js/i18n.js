@@ -1,89 +1,43 @@
 import { DEMO } from './config.js';
+import { FILMS } from './films.js';
 
+// Texts that scripts create, and the admin panel. Texts of the pages live in the pages themselves (data-i).
 const TEXT = {
-  skip: ['Անցնել բովանդակությանը', 'К содержанию', 'Skip to content'],
-  navColors: ['Գույներ', 'Цвета', 'Colors'],
-  navServices: ['Ծառայություններ', 'Услуги', 'Services'],
-  navGallery: ['Պատկերասրահ', 'Галерея', 'Gallery'],
-  navRequest: ['Թողնել հայտ', 'Оставить заявку', 'Request a visit'],
   language: ['Լեզու', 'Язык', 'Language'],
-  heroTitle: ['Տեսեք նոր գույնը նախքան պատելը', 'Увидьте новый цвет до оклейки', 'See the new color before the wrap'],
-  heroText: [
-    'Ընտրեք մեքենա, գույն և մակերես։ Կարող եք նաև վերբեռնել ձեր մեքենայի լուսանկարը։',
-    'Выберите машину, цвет и поверхность. Можно загрузить и фото своей машины.',
-    'Pick a car, a color and a finish. You can also upload a photo of your own car.'],
-  modeModel: ['Պատրաստի մեքենա', 'Готовая машина', 'Ready-made car'],
-  modePhoto: ['Իմ լուսանկարը', 'Моё фото', 'My photo'],
-  turnHint: ['Քաշեք մեքենան՝ այն պտտելու համար', 'Потяните машину, чтобы повернуть её', 'Drag the car to turn it'],
-  carModel: ['Մեքենա', 'Машина', 'Car'],
   sedan: ['Սեդան', 'Седан', 'Sedan'], suv: ['Ամենագնաց', 'Внедорожник', 'SUV'], coupe: ['Կուպե', 'Купе', 'Coupe'],
-  photo: ['Իմ լուսանկարը', 'Моё фото', 'My photo'],
-  color: ['Գույն', 'Цвет', 'Color'],
-  customColor: ['Այլ գույն', 'Другой цвет', 'Other color'],
-  finish: ['Մակերես', 'Поверхность', 'Finish'],
+  photo: ['Իմ լուսանկարը', 'Моё фото', 'My photo'], carModel: ['Մեքենա', 'Машина', 'Car'], color: ['Գույն', 'Цвет', 'Color'],
+  customColor: ['Այլ գույն', 'Другой цвет', 'Other color'], finish: ['Մակերես', 'Поверхность', 'Finish'],
   gloss: ['Փայլուն', 'Глянец', 'Gloss'], satin: ['Սատին', 'Сатин', 'Satin'], matte: ['Անփայլ', 'Мат', 'Matte'],
+  metallic: ['Մետաղական', 'Металлик', 'Metallic'], pearl: ['Մարգարտյա', 'Перламутр', 'Pearl'], special: ['Հատուկ երանգ', 'Специальный оттенок', 'Special color'],
   tint: ['Մուգ ապակիներ', 'Тонировка стёкол', 'Tinted windows'],
-  useLook: ['Հայտ թողնել այս տեսքով', 'Оставить заявку с этим видом', 'Request a visit with this look'],
   c_black: ['Սև', 'Чёрный', 'Black'], c_graphite: ['Գրաֆիտ', 'Графит', 'Graphite'], c_silver: ['Արծաթագույն', 'Серебристый', 'Silver'],
   c_white: ['Սպիտակ', 'Белый', 'White'], c_red: ['Կարմիր', 'Красный', 'Red'], c_orange: ['Նարնջագույն', 'Оранжевый', 'Orange'],
   c_green: ['Կանաչ', 'Зелёный', 'Green'], c_blue: ['Կապույտ', 'Синий', 'Blue'], c_violet: ['Մանուշակագույն', 'Фиолетовый', 'Violet'],
-  photoPick: ['Ընտրել լուսանկար', 'Выбрать фото', 'Choose a photo'],
-  photoPrivate: [
-    'Լուսանկարը մնում է ձեր սարքում և ոչ մի տեղ չի ուղարկվում։',
-    'Фото остаётся на вашем устройстве и никуда не отправляется.',
-    'The photo stays on your device and is not sent anywhere.'],
-  photoHow: [
-    'Սեղմեք թափքի վրա՝ նման հատվածը ներկելու համար։ Մնացածը լրացրեք վրձնով, ավելորդը հանեք ռետինով։',
-    'Нажмите на кузов, чтобы окрасить похожий участок. Остальное закрасьте кистью, лишнее уберите ластиком.',
-    'Tap the car body to color the matching area. Fill the rest with the brush and remove extra with the eraser.'],
-  photoError: ['Այս ֆայլը չհաջողվեց բացել։ Ընտրեք JPG կամ PNG լուսանկար։', 'Не удалось открыть этот файл. Выберите фото JPG или PNG.', 'This file could not be opened. Choose a JPG or PNG photo.'],
-  photoCanvas: ['Ձեր մեքենայի լուսանկարը', 'Фото вашей машины', 'Photo of your car'],
-  tools: ['Գործիք', 'Инструмент', 'Tool'],
-  toolArea: ['Հատված', 'Участок', 'Area'], toolBrush: ['Վրձին', 'Кисть', 'Brush'], toolEraser: ['Ռետին', 'Ластик', 'Eraser'],
-  tolerance: ['Զգայունություն', 'Чувствительность', 'Sensitivity'], brushSize: ['Վրձնի չափը', 'Размер кисти', 'Brush size'],
-  undo: ['Հետարկել', 'Отменить', 'Undo'], clear: ['Մաքրել', 'Очистить', 'Clear'], otherPhoto: ['Այլ լուսանկար', 'Другое фото', 'Another photo'],
-  servicesTitle: ['Ինչ ենք անում մեքենայի հետ', 'Что мы делаем с машиной', 'What we do with your car'],
-  askService: ['Հայտ թողնել', 'Оставить заявку', 'Request a visit'],
-  galleryTitle: ['Պատկերասրահ', 'Галерея', 'Gallery'],
-  galleryNote: [
-    '«Օրինակ» նշվածները իրական աշխատանքներ չեն․ դրանք ցույց են տալիս, թե ինչպիսին կարող է լինել արդյունքը։',
-    'Карточки с пометкой «Пример» — не реальные работы. Они показывают, каким может быть результат.',
-    'Items marked “Example” are not real work. They show what a result can look like.'],
-  galleryEmpty: ['Այստեղ դեռ աշխատանքներ չկան։', 'Здесь пока нет работ.', 'There is no work here yet.'],
-  all: ['Բոլորը', 'Все', 'All'], example: ['Օրինակ', 'Пример', 'Example'],
-  tryLook: ['Փորձել այս գույնը', 'Примерить этот цвет', 'Try this color'],
-  requestTitle: ['Հայտ այցելության համար', 'Заявка на визит', 'Request a visit'],
-  requestText: [
-    'Հայտը դեռ ամրագրում չէ․ ստուդիան այն կհաստատի կամ կմերժի։',
-    'Заявка ещё не запись: студия подтвердит её или отклонит.',
-    'A request is not a confirmed visit yet: the studio will confirm or decline it.'],
-  testNote: [
-    'Սա փորձնական տարբերակ է։ Գրեք հորինված անուն և հեռախոսահամար։',
-    'Это пробная версия. Укажите вымышленные имя и телефон.',
-    'This is a trial version. Use a made-up name and phone number.'],
-  demoNote: [
-    'Սա դեմո տարբերակ է։ Հայտերը դեռ չեն ընդունվում։',
-    'Это демо-версия. Заявки пока не принимаются.',
-    'This is a demo. Requests are not accepted yet.'],
-  name: ['Անուն', 'Имя', 'Name'], phone: ['Հեռախոս', 'Телефон', 'Phone'], service: ['Ծառայություն', 'Услуга', 'Service'],
-  chooseService: ['Ընտրեք ծառայությունը', 'Выберите услугу', 'Choose a service'],
-  date: ['Ցանկալի օր', 'Желаемый день', 'Preferred day'],
-  message: ['Մեկնաբանություն (ըստ ցանկության)', 'Комментарий (необязательно)', 'Comment (optional)'],
-  chosenLook: ['Ընտրված տեսքը', 'Выбранный вид', 'Chosen look'], removeLook: ['Հանել', 'Убрать', 'Remove'],
-  send: ['Ուղարկել հայտը', 'Отправить заявку', 'Send request'], sending: ['Ուղարկվում է…', 'Отправляем…', 'Sending…'],
-  sentTitle: ['Հայտն ուղարկված է', 'Заявка отправлена', 'Request sent'],
-  sentText: ['Ստուդիան այն կտեսնի կառավարման էջում որպես նոր հայտ։', 'Студия увидит её в панели управления как новую.', 'The studio will see it in the admin panel as a new request.'],
-  sendAnother: ['Ուղարկել ևս մեկը', 'Отправить ещё одну', 'Send another'],
+  photoError: ['Այս ֆայլը չհաջողվեց բացել։ Ընտրեք JPG, PNG կամ WebP լուսանկար։', 'Не удалось открыть этот файл. Выберите фото JPG, PNG или WebP.', 'This file could not be opened. Choose a JPG, PNG or WebP photo.'],
+  photoBig: ['Ֆայլը շատ մեծ է։ Ընտրեք մինչև 15 ՄԲ լուսանկար։', 'Файл слишком большой. Выберите фото до 15 МБ.', 'The file is too large. Choose a photo up to 15 MB.'],
+  photoMax: ['Կարելի է ավելացնել մինչև 4 նկար։', 'Можно добавить не больше 4 фото.', 'You can add up to 4 photos.'],
+  aiFailed: ['Չհաջողվեց ավտոմատ գտնել թափքը։ Բացեք «Ուղղել հատվածը» բաժինը։', 'Не удалось найти кузов автоматически. Откройте «Поправить область».', 'The body could not be found automatically. Use “Correct the area”.'],
+  aiWorking: ['Փնտրում ենք թափքը…', 'Ищем кузов…', 'Finding the body…'],
+  bodyFinding: ['Գտնում ենք մեքենայի թափքը…', 'Ищем кузов машины…', 'Finding the car body…'],
+  bodyLoading: ['Բեռնում ենք ճանաչման ծրագիրը (միայն առաջին անգամ)…', 'Загружаем распознавание (только в первый раз)…', 'Loading the recognition (first time only)…'],
+  bodyDone: ['Թափքը գտնված է։ Ընտրեք գույնը։', 'Кузов найден. Выбирайте цвет.', 'The body is found. Choose a color.'],
+  bodyNone: ['Լուսանկարում մեքենա չգտնվեց։ Փորձեք այլ լուսանկար կամ բացեք «Ուղղել հատվածը» բաժինը։', 'Машина на фото не найдена. Попробуйте другое фото или откройте «Поправить область».', 'No car was found in the photo. Try another photo or use “Correct the area”.'],
+  bodyFailed: ['Ավտոմատ ճանաչումը չբեռնվեց։ Բացեք «Ուղղել հատվածը» բաժինը կամ նորից փորձեք։', 'Распознавание не загрузилось. Откройте «Поправить область» или попробуйте ещё раз.', 'The recognition could not be loaded. Use “Correct the area” or try again.'],
+  carPhoto: ['Մեքենայի նկար', 'Фото машины', 'Car photo'], result: ['Ընտրված տեսքը', 'Выбранный вид', 'Chosen look'],
+  missing: ['դեռ ավելացված չէ։ Առայժմ թողեք հայտ կայքում։', 'пока не подключён. Оставьте заявку на сайте.', 'is not connected yet. Please leave a request on the site.'],
+  sending: ['Ուղարկվում է…', 'Отправляем…', 'Sending…'],
   e_name: ['Գրեք անունը։', 'Напишите имя.', 'Enter a name.'],
   e_phone: ['Գրեք հեռախոսահամարը՝ առնվազն 6 թիվ։', 'Укажите телефон, минимум 6 цифр.', 'Enter a phone number with at least 6 digits.'],
   e_serviceId: ['Ընտրեք ծառայությունը։', 'Выберите услугу.', 'Choose a service.'],
-  e_date: ['Ընտրեք այսօրվա կամ ավելի ուշ օր։', 'Выберите сегодняшний день или позже.', 'Choose today or a later day.'],
+  e_car: ['Մեքենայի անվանումը շատ երկար է (մինչև 80 նիշ)։', 'Название машины слишком длинное (до 80 знаков).', 'The car name is too long (up to 80 characters).'],
   e_message: ['Մեկնաբանությունը շատ երկար է (մինչև 1000 նիշ)։', 'Комментарий слишком длинный (до 1000 знаков).', 'The comment is too long (up to 1000 characters).'],
   offline: ['Սերվերը չի պատասխանում։ Ստուգեք, որ ծրագիրը միացված է, և նորից փորձեք։', 'Сервер не отвечает. Проверьте, что программа запущена, и попробуйте снова.', 'The server is not answering. Check that the app is running and try again.'],
-  admin: ['Կառավարման էջ', 'Панель управления', 'Admin panel'],
   // Admin panel
+  admin: ['Կառավարման էջ', 'Панель управления', 'Admin panel'],
   toSite: ['Բացել կայքը', 'Открыть сайт', 'Open website'],
-  requests: ['Հայտեր', 'Заявки', 'Requests'],
+  requests: ['Հայտեր', 'Заявки', 'Requests'], navServices: ['Ծառայություններ', 'Услуги', 'Services'], navGallery: ['Պատկերասրահ', 'Галерея', 'Gallery'],
+  service: ['Ծառայություն', 'Услуга', 'Service'], name: ['Անուն', 'Имя', 'Name'], example: ['Օրինակ', 'Пример', 'Example'],
+  galleryEmpty: ['Այստեղ դեռ աշխատանքներ չկան։', 'Здесь пока нет работ.', 'There is no work here yet.'],
   localOnly: ['Այս էջը մուտքի գաղտնաբառ չունի և բացվում է միայն այս համակարգչում։', 'У этой страницы нет пароля, она открывается только на этом компьютере.', 'This page has no password and opens only on this computer.'],
   s_new: ['Նոր', 'Новая', 'New'], s_confirmed: ['Հաստատված', 'Подтверждена', 'Confirmed'], s_declined: ['Մերժված', 'Отклонена', 'Declined'],
   confirm: ['Հաստատել', 'Подтвердить', 'Confirm'], decline: ['Մերժել', 'Отклонить', 'Decline'],
@@ -104,7 +58,6 @@ const TEXT = {
 export const LANGS = ['hy', 'ru', 'en'];
 let lang = LANGS.includes(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'hy';
 
-export const getLang = () => lang;
 export const t = (key) => TEXT[key]?.[LANGS.indexOf(lang)] ?? key;
 // Text written by the studio may be missing in some languages.
 export const pick = (obj) => obj?.[lang] || LANGS.map((l) => obj?.[l]).find(Boolean) || '';
@@ -121,12 +74,16 @@ export function formatDate(value, withTime = false) {
 
 export function translatePage(root = document) {
   document.documentElement.lang = lang;
+  const own = (data) => JSON.parse(data)[LANGS.indexOf(lang)];
+  for (const el of root.querySelectorAll('[data-i]')) el.textContent = own(el.dataset.i);
+  for (const el of root.querySelectorAll('[data-i-label]')) el.setAttribute('aria-label', own(el.dataset.iLabel));
+  for (const el of root.querySelectorAll('[data-i-alt]')) el.alt = own(el.dataset.iAlt);
   for (const el of root.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of root.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', t(el.dataset.tLabel));
 }
 
 export function setupLanguage(container, onChange) {
-  const names = { hy: 'Հայ', ru: 'Рус', en: 'Eng' };
+  const names = { hy: 'AM', ru: 'RU', en: 'EN' };
   container.innerHTML = LANGS.map((l) => `<button type="button" lang="${l}" data-lang="${l}">${names[l]}</button>`).join('');
   const mark = () => container.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   container.addEventListener('click', (e) => {
@@ -139,20 +96,21 @@ export function setupLanguage(container, onChange) {
   mark(); translatePage();
 }
 
-export const COLORS = [
+const COLORS = [
   ['black', '#141416'], ['graphite', '#4b5058'], ['silver', '#a9aeb4'], ['white', '#e6e7e8'], ['red', '#a3161f'],
   ['orange', '#d2601a'], ['green', '#2f5a43'], ['blue', '#1f4e9c'], ['violet', '#57357f'],
 ];
-export const colorName = (hex) => {
+export const colorName = (hex, finish) => {
+  const film = FILMS[finish]?.find(([, h]) => h === hex.toLowerCase());
   const known = COLORS.find(([, h]) => h === hex.toLowerCase());
-  return known ? t('c_' + known[0]) : hex.toUpperCase();
+  return film ? film[0] : known ? t('c_' + known[0]) : hex.toUpperCase();
 };
-export const lookText = (l) => [t(l.model), colorName(l.color), t(l.finish), l.tint && t('tint')].filter(Boolean).join(', ');
+export const lookText = (l) => [t(l.model), l.film || colorName(l.color, l.finish), t(l.finish), l.tint && t('tint')].filter(Boolean).join(', ');
 
 export async function api(method, path, body) {
-  // The static demo has no server: it reads the built data files and sends nothing.
-  if (DEMO && method !== 'GET') throw new Error('demo');
-  const url = DEMO ? new URL(`../data${path}.json`, import.meta.url) : '/api' + path;
+  // The static demo has no server, so nothing can be sent or loaded.
+  if (DEMO) throw new Error('demo');
+  const url = '/api' + path;
   const res = await fetch(url, {
     method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body),
   });

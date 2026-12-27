@@ -23,6 +23,7 @@ jobs:
         with: { path: dist }
   deploy:
     needs: check            # no green check, no deploy
+    if: github.ref == 'refs/heads/main'   # a manual run on another branch must not publish
     runs-on: ubuntu-latest
     permissions:
       pages: write

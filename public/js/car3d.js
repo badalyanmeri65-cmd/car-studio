@@ -81,9 +81,12 @@ const lampGlass = new THREE.MeshPhysicalMaterial({ color: '#dfe6ea', emissive: '
 const tailGlass = new THREE.MeshPhysicalMaterial({ color: '#8e0c12', emissive: '#b00710', emissiveIntensity: 0.35, roughness: 0.1, clearcoat: 1, side: THREE.DoubleSide });
 
 const FINISH = {
-  gloss: { roughness: 0.32, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.03 },
-  satin: { roughness: 0.42, metalness: 0.35, clearcoat: 0.35, clearcoatRoughness: 0.4 },
-  matte: { roughness: 0.78, metalness: 0.05, clearcoat: 0, clearcoatRoughness: 0 },
+  gloss: { roughness: 0.32, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.03, iridescence: 0, iridescenceIOR: 1.3 },
+  satin: { roughness: 0.42, metalness: 0.35, clearcoat: 0.35, clearcoatRoughness: 0.4, iridescence: 0, iridescenceIOR: 1.3 },
+  matte: { roughness: 0.78, metalness: 0.05, clearcoat: 0, clearcoatRoughness: 0, iridescence: 0, iridescenceIOR: 1.3 },
+  metallic: { roughness: 0.3, metalness: 0.85, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0, iridescenceIOR: 1.3 },
+  pearl: { roughness: 0.34, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.55, iridescenceIOR: 1.35 },
+  special: { roughness: 0.26, metalness: 0.75, clearcoat: 1, clearcoatRoughness: 0.03, iridescence: 0.45, iridescenceIOR: 1.6 },
 };
 
 function buildCar(s) {
@@ -282,8 +285,8 @@ function studioLight(renderer) {
     m.position.set(...position);
     room.add(m);
   };
-  room.add(new THREE.Mesh(new THREE.BoxGeometry(24, 12, 24), new THREE.MeshBasicMaterial({ color: '#8d9195', side: THREE.BackSide })));
-  panel('#5c5f62', 1, [24, 0.1, 24], [0, -2, 0]);
+  room.add(new THREE.Mesh(new THREE.BoxGeometry(24, 12, 24), new THREE.MeshBasicMaterial({ color: '#737a7f', side: THREE.BackSide })));
+  panel('#4b4f53', 1, [24, 0.1, 24], [0, -2, 0]);
   panel('#ffffff', 5, [9, 0.1, 2.4], [0, 5.8, 0]);
   panel('#ffffff', 3, [9, 0.1, 1], [0, 5.8, 4.6]);
   panel('#ffffff', 3, [9, 0.1, 1], [0, 5.8, -4.6]);
@@ -323,7 +326,7 @@ function getStudio() {
     renderer.toneMappingExposure = 1.05;
     const scene = new THREE.Scene();
     scene.environment = studioLight(renderer);
-    const sun = new THREE.DirectionalLight('#ffffff', 0.9);
+    const sun = new THREE.DirectionalLight('#ffffff', 1.5);
     sun.position.set(2, 6, 4);
     scene.add(sun, floorShadow());
     studio = { renderer, scene, camera: new THREE.PerspectiveCamera(24, 1, 0.1, 60), cars: {} };
@@ -364,11 +367,24 @@ export function carPicture({ model, color, finish, tint, yaw, pitch, label = '' 
   return `<img class="car-picture" src="${pictures.get(key)}" alt="${label}">`;
 }
 
+/** A JPEG of the car on a plain studio background, for saving and for the request. */
+export function carShot(look) {
+  const c = document.createElement('canvas');
+  c.width = 1280; c.height = 800;
+  const g = c.getContext('2d');
+  const back = g.createLinearGradient(0, 0, 0, c.height);
+  back.addColorStop(0, '#a9bbc3'); back.addColorStop(1, '#e9e4dc');
+  g.fillStyle = back;
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(render(look, c.width, c.height), 0, 0);
+  return c.toDataURL('image/jpeg', 0.88);
+}
+
 /** A car that can be turned with the mouse, a finger or the arrow keys. */
 export function carViewer(canvas) {
   const ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let look = null, frame = 0, drag = null;
+  let look = null, compare = null, frame = 0, drag = null;
   let yaw = 0.62, pitch = 0.2, toYaw = yaw, toPitch = pitch;
   const shown = new THREE.Color(), wanted = new THREE.Color();
 
@@ -387,6 +403,12 @@ export function carViewer(canvas) {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(image, 0, 0);
+    const left = Math.round(width * (compare?.split ?? 0));
+    if (left) { // the part before the divider shows the car in its present color
+      const before = render({ ...look, ...compare.base, yaw, pitch }, width, height);
+      ctx.clearRect(0, 0, left, height);
+      ctx.drawImage(before, 0, 0, left, height, 0, 0, left, height);
+    }
     if (rest >= 0.003) soon();
   }
   const soon = () => { frame ||= requestAnimationFrame(draw); };
@@ -416,10 +438,12 @@ export function carViewer(canvas) {
   new ResizeObserver(soon).observe(canvas);
 
   return {
-    show(next) {
+    /** `versus` is { base, split }: the share of the picture, 0 to 1, that shows the `base` look. */
+    show(next, versus = null) {
       wanted.set(next.color);
       if (!look) shown.copy(wanted);
       look = next;
+      compare = versus;
       soon();
     },
   };

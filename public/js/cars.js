@@ -38,7 +38,7 @@ const CARS = {
   },
 };
 
-const SHINE = { gloss: [0.62, 0.55], satin: [0.34, 0.24], matte: [0.13, 0.05] };
+const SHINE = { gloss: [0.62, 0.55], satin: [0.34, 0.24], matte: [0.13, 0.05], metallic: [0.5, 0.45], pearl: [0.55, 0.45], special: [0.55, 0.5] };
 let serial = 0;
 
 function wheel(x, r) {
